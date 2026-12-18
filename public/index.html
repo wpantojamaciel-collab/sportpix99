@@ -1,3 +1,37 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sportpix99</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1220; color: #f8fafc; margin: 0; padding: 20px; }
+    .top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .badge { background: #16a34a; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    button { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+    button.active { background: #2563eb; border-color: #3b82f6; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
+    .meta { color: #94a3b8; font-size: 12px; margin-bottom: 6px; }
+    .score { font-size: 18px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1 style="margin:0;">Sportpix99</h1>
+    <span class="badge" id="statusBadge">LIVE</span>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-sport="football" class="active">Futebol</button>
+    <button data-sport="basketball">Basquetebol</button>
+    <button data-sport="hockey">Hóquei</button>
+    <button data-sport="baseball">Beisebol</button>
+    <button data-sport="volleyball">Voleibol</button>
+  </div>
+
+  <div id="list">A carregar...</div>
+
   <script>
     let currentSport = 'football';
     const listEl = document.getElementById('list');
@@ -61,5 +95,6 @@
 
     loadMatches(currentSport);
     setInterval(() => loadMatches(currentSport), 30000);
-      </script>
-      
+  </script>
+</body>
+</html>
