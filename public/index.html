@@ -1,41 +1,345 @@
 <!doctype html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sportpix99</title>
+  <title>Sportpix99 — Ao Vivo</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0b1220; color: #f8fafc; margin: 0; padding: 20px; }
-    .top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .badge { background: #16a34a; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    button { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-    button.active { background: #2563eb; border-color: #3b82f6; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
-    .meta { color: #94a3b8; font-size: 12px; margin-bottom: 6px; }
-    .score { font-size: 18px; font-weight: 700; }
+    :root {
+      --bg: #0f1917;
+      --panel: #172623;
+      --panel-2: #1e312d;
+      --border: #2a433d;
+      --green: #00a870;
+      --green-bright: #14d38e;
+      --accent: #f3c623;
+      --text: #eef5f3;
+      --muted: #93aba4;
+      --odd-bg: #223833;
+      --odd-active: #00a870;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    /* Topbar estilo sportsbook */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #0b1311;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-size: 18px;
+    }
+    .brand-mark {
+      background: var(--green);
+      color: #062017;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20, 211, 142, 0.14);
+      color: var(--green-bright);
+      border: 1px solid rgba(20, 211, 142, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-bright);
+    }
+
+    /* Barra de esportes */
+    .sports-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .sport-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .sport-btn.active {
+      background: var(--green);
+      color: #051d14;
+    }
+
+    /* Layout principal */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .market-switch {
+      display: flex;
+      gap: 6px;
+      background: var(--panel);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .market-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .market-btn.active {
+      background: var(--panel-2);
+      color: var(--accent);
+    }
+
+    .league-group {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .league-header {
+      background: var(--panel-2);
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+    }
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+    @media (max-width: 640px) {
+      .match-row { grid-template-columns: 1fr; }
+    }
+    .teams {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .team-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .score-num {
+      color: var(--accent);
+      font-weight: 800;
+      min-width: 22px;
+      text-align: right;
+    }
+    .clock {
+      font-size: 11px;
+      color: var(--green-bright);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .odds-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(64px, 1fr));
+      gap: 6px;
+    }
+    .odd-btn {
+      background: var(--odd-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .odd-btn span:first-child { font-size: 10px; color: var(--muted); }
+    .odd-btn span:last-child { font-size: 13px; font-weight: 800; color: var(--accent); }
+    .odd-btn.selected {
+      background: var(--odd-active);
+      border-color: var(--green-bright);
+    }
+    .odd-btn.selected span { color: #051d14; }
+
+    /* Boletim (Bet Slip) */
+    .slip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      height: fit-content;
+      position: sticky;
+      top: 64px;
+    }
+    .slip h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .slip-item {
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stake-input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1311;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .slip-summary {
+      margin-top: 12px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .slip-summary div { display: flex; justify-content: space-between; }
+    .cta-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--green);
+      color: #051d14;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .empty-msg {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
-  <div class="top">
-    <h1 style="margin:0;">Sportpix99</h1>
-    <span class="badge" id="statusBadge">LIVE</span>
-  </div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">SP99</span>
+      <span>Sportpix99</span>
+    </div>
+    <div class="live-pill">
+      <span class="dot"></span>
+      <span id="statusBadge">AO VIVO</span>
+    </div>
+  </header>
 
-  <div class="tabs" id="tabs">
-    <button data-sport="football" class="active">Futebol</button>
-    <button data-sport="basketball">Basquetebol</button>
-    <button data-sport="hockey">Hóquei</button>
-    <button data-sport="baseball">Beisebol</button>
-    <button data-sport="volleyball">Voleibol</button>
-  </div>
+  <nav class="sports-bar" id="tabs">
+    <button class="sport-btn active" data-sport="football">Futebol</button>
+    <button class="sport-btn" data-sport="basketball">Basquetebol</button>
+    <button class="sport-btn" data-sport="hockey">Hóquei</button>
+    <button class="sport-btn" data-sport="baseball">Beisebol</button>
+    <button class="sport-btn" data-sport="volleyball">Voleibol</button>
+  </nav>
 
-  <div id="list">A carregar...</div>
+  <main class="layout">
+    <section>
+      <div class="toolbar">
+        <div id="countLabel" style="font-size:13px;color:var(--muted);">Carregando partidas...</div>
+        <div class="market-switch" id="markets">
+          <button class="market-btn active" data-market="1x2">Resultado Final</button>
+          <button class="market-btn" data-market="btts">Ambas Marcas</button>
+          <button class="market-btn" data-market="ou">Gols / Pts</button>
+        </div>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <aside class="slip">
+      <h2>Boletim (<span id="slipCount">0</span>)</h2>
+      <div id="slipItems" style="color:var(--muted);font-size:12px;">Clique em uma odd para montar sua múltipla.</div>
+      <input class="stake-input" id="stakeInput" type="number" min="1" step="1" value="10" placeholder="Valor (R$)" />
+      <div class="slip-summary">
+        <div><span>Odd total</span><strong id="totalOdd">1.00</strong></div>
+        <div><span>Retorno estimado</span><strong id="estReturn" style="color:var(--green-bright);">R$ 10.00</strong></div>
+      </div>
+      <button class="cta-btn" id="clearSlipBtn" type="button">Limpar boletim</button>
+    </aside>
+  </main>
 
   <script>
     let currentSport = 'football';
+    let currentMarket = '1x2';
+    const selections = new Map();
+
     const listEl = document.getElementById('list');
     const badgeEl = document.getElementById('statusBadge');
+    const countEl = document.getElementById('countLabel');
+    const stakeEl = document.getElementById('stakeInput');
 
     function textVal(val, fallback = '') {
       if (val === null || val === undefined) return fallback;
@@ -43,19 +347,149 @@
       return String(val);
     }
 
-    function normalizeClientMatch(m) {
+    function normalizeMatch(raw, idx) {
+      const home = textVal(raw.home ?? raw.homeTeam ?? raw.teams?.home, 'Casa');
+      const away = textVal(raw.away ?? raw.awayTeam ?? raw.teams?.away, 'Fora');
+      const homeScore = textVal(raw.homeScore ?? raw.score?.home ?? raw.goals?.home, '-');
+      const awayScore = textVal(raw.awayScore ?? raw.score?.away ?? raw.goals?.away, '-');
       return {
-        league: textVal(m.league ?? m.competition, 'Liga'),
-        status: textVal(m.status ?? m.timer, 'LIVE'),
-        home: textVal(m.home ?? m.homeTeam ?? m.teams?.home, 'Casa'),
-        away: textVal(m.away ?? m.awayTeam ?? m.teams?.away, 'Fora'),
-        homeScore: textVal(m.homeScore ?? m.score?.home ?? m.goals?.home, '-'),
-        awayScore: textVal(m.awayScore ?? m.score?.away ?? m.goals?.away, '-')
+        id: String(raw.id ?? `${currentSport}-${idx}-${home}-${away}`),
+        league: textVal(raw.league ?? raw.competition, 'Competição'),
+        status: textVal(raw.status ?? raw.timer, 'LIVE'),
+        home,
+        away,
+        homeScore,
+        awayScore
       };
     }
 
+    function buildOdds(match) {
+      const seed = [...match.id].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+      const o1 = (1.65 + (seed % 140) / 100).toFixed(2);
+      const ox = (2.75 + (seed % 110) / 100).toFixed(2);
+      const o2 = (1.85 + ((seed * 3) % 165) / 100).toFixed(2);
+
+      if (currentMarket === 'btts') {
+        return [
+          { key: 'Sim', odd: Number((1.55 + (seed % 65) / 100).toFixed(2)) },
+          { key: 'Não', odd: Number((1.80 + (seed % 70) / 100).toFixed(2)) },
+          { key: 'Casa+BTTS', odd: Number((2.90 + (seed % 120) / 100).toFixed(2)) }
+        ];
+      }
+      if (currentMarket === 'ou') {
+        return [
+          { key: 'Mais 2.5', odd: Number((1.72 + (seed % 60) / 100).toFixed(2)) },
+          { key: 'Menos 2.5', odd: Number((1.90 + (seed % 55) / 100).toFixed(2)) },
+          { key: 'Mais 3.5', odd: Number((2.65 + (seed % 90) / 100).toFixed(2)) }
+        ];
+      }
+      return [
+        { key: '1', odd: Number(o1) },
+        { key: 'X', odd: Number(ox) },
+        { key: '2', odd: Number(o2) }
+      ];
+    }
+
+    function renderSlip() {
+      const items = [...selections.values()];
+      const slipItemsEl = document.getElementById('slipItems');
+      document.getElementById('slipCount').textContent = String(items.length);
+
+      if (!items.length) {
+        slipItemsEl.innerHTML = '<div style="color:var(--muted);font-size:12px;">Clique em uma odd para montar sua múltipla.</div>';
+        document.getElementById('totalOdd').textContent = '1.00';
+        document.getElementById('estReturn').textContent = 'R$ 0.00';
+        return;
+      }
+
+      slipItemsEl.innerHTML = items.map(it => `
+        <div class="slip-item">
+          <div>
+            <strong>${it.pick}</strong> · <span style="color:var(--accent)">@${it.odd.toFixed(2)}</span>
+            <div style="color:var(--muted)">${it.matchLabel}</div>
+          </div>
+          <span style="color:var(--muted)">${it.market.toUpperCase()}</span>
+        </div>
+      `).join('');
+
+      const totalOdd = items.reduce((acc, it) => acc * it.odd, 1);
+      const stake = Math.max(0, Number(stakeEl.value) || 0);
+      document.getElementById('totalOdd').textContent = totalOdd.toFixed(2);
+      document.getElementById('estReturn').textContent = `R$ ${(stake * totalOdd).toFixed(2)}`;
+    }
+
+    function renderGroupedMatches(matches) {
+      const groups = new Map();
+      matches.forEach((m, idx) => {
+        const norm = normalizeMatch(m, idx);
+        if (!groups.has(norm.league)) groups.set(norm.league, []);
+        groups.get(norm.league).push(norm);
+      });
+
+      listEl.innerHTML = [...groups.entries()].map(([league, items]) => `
+        <div class="league-group">
+          <div class="league-header">
+            <span>${league}</span>
+            <span>${currentMarket.toUpperCase()}</span>
+          </div>
+          ${items.map(m => {
+            const odds = buildOdds(m);
+            return `
+              <div class="match-row">
+                <div class="teams">
+                  <div class="team-line"><span>${m.home}</span><span class="score-num">${m.homeScore}</span></div>
+                  <div class="team-line"><span>${m.away}</span><span class="score-num">${m.awayScore}</span></div>
+                  <div class="clock">${m.status}</div>
+                </div>
+                <div class="odds-grid">
+                  ${odds.map(o => {
+                    const selKey = `${m.id}__${currentMarket}`;
+                    const isSel = selections.get(selKey)?.pick === o.key;
+                    return `
+                      <button
+                        type="button"
+                        class="odd-btn ${isSel ? 'selected' : ''}"
+                        data-match-id="${m.id}"
+                        data-match-label="${m.home} vs ${m.away}"
+                        data-pick="${o.key}"
+                        data-odd="${o.odd}"
+                      >
+                        <span>${o.key}</span>
+                        <span>${o.odd.toFixed(2)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.odd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const matchId = btn.dataset.matchId;
+          const selKey = `${matchId}__${currentMarket}`;
+          const existing = selections.get(selKey);
+          if (existing && existing.pick === btn.dataset.pick) {
+            selections.delete(selKey);
+          } else {
+            selections.set(selKey, {
+              matchId,
+              matchLabel: btn.dataset.matchLabel,
+              market: currentMarket,
+              pick: btn.dataset.pick,
+              odd: Number(btn.dataset.odd)
+            });
+          }
+          renderGroupedMatches(window.__lastMatches || []);
+          renderSlip();
+        });
+      });
+    }
+
     async function loadMatches(sport) {
-      listEl.textContent = 'A carregar...';
+      countEl.textContent = 'Atualizando...';
       try {
         const res = await fetch(`/api/live?sport=${encodeURIComponent(sport)}`);
         const data = await res.json();
@@ -65,32 +499,45 @@
           ? data
           : (data.matches || data.response || data.games || []);
 
+        window.__lastMatches = rawMatches;
+
         if (!rawMatches.length) {
-          listEl.textContent = 'Sem jogos ao vivo neste momento.';
+          countEl.textContent = '0 jogos ao vivo';
+          listEl.innerHTML = '<div class="empty-msg">Sem jogos ao vivo nesta modalidade no momento.</div>';
           return;
         }
 
-        listEl.innerHTML = rawMatches.map(raw => {
-          const m = normalizeClientMatch(raw);
-          return `
-            <div class="card">
-              <div class="meta">${m.league} · ${m.status}</div>
-              <div class="score">${m.home} ${m.homeScore} — ${m.awayScore} ${m.away}</div>
-            </div>
-          `;
-        }).join('');
+        countEl.textContent = `${rawMatches.length} partidas ao vivo`;
+        renderGroupedMatches(rawMatches);
       } catch {
-        listEl.textContent = 'Falha ao consultar /api/live.';
+        countEl.textContent = 'Erro de conexão';
+        listEl.innerHTML = '<div class="empty-msg">Falha ao consultar /api/live.</div>';
       }
     }
 
-    document.querySelectorAll('#tabs button').forEach(btn => {
+    document.querySelectorAll('#tabs .sport-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#tabs button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#tabs .sport-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentSport = btn.dataset.sport;
         loadMatches(currentSport);
       });
+    });
+
+    document.querySelectorAll('#markets .market-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#markets .market-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMarket = btn.dataset.market;
+        renderGroupedMatches(window.__lastMatches || []);
+      });
+    });
+
+    stakeEl.addEventListener('input', renderSlip);
+    document.getElementById('clearSlipBtn').addEventListener('click', () => {
+      selections.clear();
+      renderGroupedMatches(window.__lastMatches || []);
+      renderSlip();
     });
 
     loadMatches(currentSport);
@@ -98,3 +545,4 @@
   </script>
 </body>
 </html>
+
