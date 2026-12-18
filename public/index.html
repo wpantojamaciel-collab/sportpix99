@@ -1,39 +1,94 @@
-<!doctype html>
-<html lang="pt">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sportpix99</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0b1220; color: #f8fafc; margin: 0; padding: 20px; }
-    .top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .badge { background: #16a34a; color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
-    button { background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-    button.active { background: #2563eb; border-color: #3b82f6; }
-    .card { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; margin-bottom: 10px; }
-    .meta { color: #94a3b8; font-size: 12px; margin-bottom: 6px; }
-    .score { font-size: 18px; font-weight: 700; }
-  </style>
-</head>
-<body>
-  <div class="top">
-    <h1 style="margin:0;">Sportpix99</h1>
-    <span class="badge" id="statusBadge">LIVE</span>
-  </div>
+const express = require('express');
+const path = require('path');
 
-  <div class="tabs" id="tabs">
-    <button data-sport="football" class="active">Futebol</button>
-    <button data-sport="basketball">Basquetebol</button>
-    <button data-sport="hockey">Hóquei</button>
-    <button data-sport="baseball">Beisebol</button>
-    <button data-sport="volleyball">Voleibol</button>
-  </div>
+const app = express();
+const PORT = process.env.PORT || 3000;
+const API_KEY = process.env.API_FOOTBALL_KEY;
+const CACHE_TTL_MS = 30 * 1000;
 
-  <div id="list">A carregar...</div>
+const SPORT_ENDPOINTS = {
+  football: 'https://v3.football.api-sports.io/fixtures?live=all',
+  basketball: 'https://v1.basketball.api-sports.io/games?live=all',
+  hockey: 'https://v1.hockey.api-sports.io/games?live=all',
+  baseball: 'https://v1.baseball.api-sports.io/games?live=all',
+  volleyball: 'https://v1.volleyball.api-sports.io/games?live=all'
+};
 
-  <script>
-    let currentSport = 'football';
-    const listEl = document.getElementById('list');
-    const badgeEl = document.get
+const cacheLive = {};
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+function normalizeMatches(sport, rawList = []) {
+  return rawList.map((item, idx) => {
+    if (sport === 'football') {
+      return {
+        id: item.fixture?.id ?? idx,
+        sport,
+        league: item.league?.name || 'Futebol',
+        status: item.fixture?.status?.short || 'LIVE',
+        home: item.teams?.home?.name || 'Casa',
+        away: item.teams?.away?.name || 'Fora',
+        homeScore: item.goals?.home ?? '-',
+        awayScore: item.goals?.away ?? '-'
+      };
+    }
+
+    return {
+      id: item.id ?? idx,
+      sport,
+      league: item.league?.name || sport,
+      status: item.status?.short || 'LIVE',
+      home: item.teams?.home?.name || 'Casa',
+      away: item.teams?.away?.name || 'Fora',
+      homeScore: item.scores?.home?.total ?? item.scores?.home ?? '-',
+      awayScore: item.scores?.away?.total ?? item.scores?.away ?? '-'
+    };
+  });
+}
+
+app.get('/api/live', async (req, res) => {
+  const sport = (req.query.sport || 'football').toLowerCase();
+  const endpoint = SPORT_ENDPOINTS[sport];
+
+  if (!endpoint) {
+    return res.status(400).json({ error: 'Modalidade não suportada', sport });
+  }
+
+  const now = Date.now();
+  const cached = cacheLive[sport];
+  if (cached && now - cached.timestamp < CACHE_TTL_MS) {
+    return res.json({ ...cached.data, cached: true });
+  }
+
+  if (!API_KEY) {
+    const payload = { sport, status: 'mock', matches: [] };
+    cacheLive[sport] = { timestamp: now, data: payload };
+    return res.json(payload);
+  }
+
+  try {
+    const response = await fetch(endpoint, {
+      headers: { 'x-apisports-key': API_KEY }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const json = await response.json();
+    const matches = normalizeMatches(sport, json.response || []);
+    const payload = { sport, status: 'live', matches };
+
+    cacheLive[sport] = { timestamp: now, data: payload };
+    return res.json(payload);
+  } catch (err) {
+    console.error(`Erro ao buscar jogos ao vivo (${sport}):`, err.message);
+    const payload = { sport, status: 'error', matches: [] };
+    return res.status(502).json(payload);
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Sportpix99 a correr na porta ${PORT}`);
+});
     
