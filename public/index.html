@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sportpix99 — Ao Vivo</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 12px;
+    }
+    .badge {
+      background: #16a34a;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .match {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .muted {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sportpix99</h1>
+    <span id="status" class="badge">A carregar...</span>
+  </header>
+
+  <main id="matches">
+    <p class="muted">A consultar /api/live...</p>
+  </main>
+
+  <script>
+    async function loadLiveMatches() {
+      const statusEl = document.getElementById('status');
+      const container = document.getElementById('matches');
+
+      try {
+        const res = await fetch('/api/live');
+        const data = await res.json();
+
+        statusEl.textContent = (data.status || 'online').toUpperCase();
+
+        if (!data.matches || data.matches.length === 0) {
+          container.innerHTML = '<p class="muted">Sem jogos ao vivo neste momento (ou sem API_FOOTBALL_KEY configurada).</p>';
+          return;
+        }
+
+        container.innerHTML = data.matches.map((m) => {
+          const home = m.teams?.home?.name || 'Casa';
+          const away = m.teams?.away?.name || 'Fora';
+          const goalsHome = m.goals?.home ?? '-';
+          const goalsAway = m.goals?.away ?? '-';
+          const minute = m.fixture?.status?.elapsed ?? '';
+
+          return `
+            <div class="match">
+              <div>
+                <strong>${home}</strong> vs <strong>${away}</strong>
+                <div class="muted">${minute ? minute + "'" : 'Ao vivo'}</div>
+              </div>
+              <div><strong>${goalsHome} - ${goalsAway}</strong></div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        statusEl.textContent = 'ERRO';
+        container.innerHTML = '<p class="muted">Não foi possível carregar os dados ao vivo.</p>';
+      }
+    }
+
+    loadLiveMatches();
+    setInterval(loadLiveMatches, 30000);
+  </script>
+</body>
+</html>
